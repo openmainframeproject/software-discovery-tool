@@ -78,7 +78,8 @@ describe('GET /searchPackages', () => {
         packageName: 'nginx',
         description: 'High performance web server',
         version: '1.24.0',
-        osName: 'Fedora 42'
+        osName: 'Fedora 42',
+        repo: 'fedora'
       }
     ];
     const pool = createMockPool(mockSearchResults(1, packages));
@@ -100,6 +101,7 @@ describe('GET /searchPackages', () => {
     expect(res.body.more_available).toEqual(false);
     expect(res.body.packages).toEqual(packages);
     expect(pool.query).toHaveBeenCalledTimes(2);
+    expect(pool.query.mock.calls[1][0]).toContain('osName, repo FROM');
   });
 
   test('returns 500 when the database query fails', async () => {

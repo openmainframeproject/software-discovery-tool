@@ -57,8 +57,7 @@ function SearchResults({
                   {result.ostag}
                 </div>
               )}
-              
-            {result.repo && showRepo && (
+              {showRepo && result.repo && (
                 <span className="repo-tag" title={result.repo}>
                   {result.repo}
                 </span>
