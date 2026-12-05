@@ -19,6 +19,7 @@ const normalizeApiBaseUrl = (rawUrl) => {
 function SearchBar({ onSearchPerformed }) {
   const [input, setInput] = useState("");
   const [searchDescription, setSearchDescription] = useState(true);
+  const [showRepo, setShowRepo] = useState(false);
   const [results, setResults] = useState([]);
   const [searchPerformed, setSearchPerformed] = useState(false);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -104,7 +105,8 @@ function SearchBar({ onSearchPerformed }) {
           packageName: pkg.packageName,
           description: pkg.description || 'No description available',
           version: pkg.version || 'No version information',
-          ostag: pkg.osName || 'No OSTag information'
+          ostag: pkg.osName || 'No OSTag information',
+          repo: pkg.repo || null
         }));
         setResults(transformedResults);
         setTotalResultsCount(data.total_packages || 0);
@@ -254,6 +256,15 @@ function SearchBar({ onSearchPerformed }) {
           />
           Search Description
         </label>
+        <label className="flex items-center ml-4">
+          <input
+            type="checkbox"
+            checked={showRepo}
+            onChange={() => setShowRepo(!showRepo)}
+            className="mr-2"
+          />
+          Show Repository
+        </label>
       </div>
 
       <div className="text-center mt-2 font-bold">
@@ -315,6 +326,7 @@ function SearchBar({ onSearchPerformed }) {
                 <SearchResults
                   results={results}
                   showDesc={searchDescription}
+                  showRepo={showRepo}
                   itemsPerPage={itemsPerPage}
                   searchPerformed={searchPerformed}
                   totalResultsCount={totalResultsCount}
