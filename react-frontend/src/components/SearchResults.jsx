@@ -6,6 +6,7 @@ import '../App.css';
 function SearchResults({
   results = [],
   showDesc,
+  showRepo,
   itemsPerPage,
   searchPerformed,
   totalResultsCount,
@@ -55,6 +56,11 @@ function SearchResults({
                 <div className="distro-tag">
                   {result.ostag}
                 </div>
+              )}
+              {showRepo && result.repo && (
+                <span className="repo-tag" title={result.repo}>
+                  {result.repo}
+                </span>
               )}
             </div>
             <div className="content">
