@@ -18,7 +18,7 @@ const normalizeApiBaseUrl = (rawUrl) => {
 
 function SearchBar({ onSearchPerformed }) {
   const [input, setInput] = useState("");
-  const [searchDescription, setSearchDescription] = useState(true);
+  const [searchDescription, setSearchDescription] = useState(false);
   const [showRepo, setShowRepo] = useState(false);
   const [results, setResults] = useState([]);
   const [searchPerformed, setSearchPerformed] = useState(false);
@@ -58,6 +58,20 @@ function SearchBar({ onSearchPerformed }) {
   }, [fetchOSList]);
 
   useEffect(() => {
+    if (Object.keys(osList).length > 0) {
+      const allSelected = {};
+      Object.keys(osList).forEach((os) => {
+        allSelected[os] = {};
+        Object.keys(osList[os]).forEach((version) => {
+          allSelected[os][version] = true;
+        });
+      });
+      setSelectedVersions(allSelected);
+      setSelectedParentDistributions(Object.keys(osList));
+    }
+  }, [osList]);
+
+  useEffect(() => {
     onSearchPerformed(searchPerformed);
   }, [searchPerformed, onSearchPerformed]);
 
@@ -83,14 +97,12 @@ function SearchBar({ onSearchPerformed }) {
   };
 
   const fetchData = (value, exact, page = 0, limit = itemsPerPage, params = null) => {
-    const searchBitFlag = params ? params.searchBitFlag : generateSearchBitFlag();
-    const isExact = params ? params.exact : exact;
-    const isSearchDescription = params ? params.searchDescription : searchDescription;
-    const searchTerm = params ? params.value : value;
+    const searchBitFlag = params && params.searchBitFlag !== undefined ? params.searchBitFlag : generateSearchBitFlag();
+    const isExact = params && params.exact !== undefined ? params.exact : exact;
+    const searchTerm = params && params.value !== undefined ? params.value : value;
     
     const encodedSearchTerm = encodeURIComponent(searchTerm);
-    const apiUrl = `${BASE_URL}/searchPackages?search_term=${encodedSearchTerm}&exact_match=${isExact}&search_bit_flag=${searchBitFlag}&page_number=${page}&search_description=${isSearchDescription}&limit=${limit}`;
-
+    const apiUrl = `${BASE_URL}/searchPackages?search_term=${encodedSearchTerm}&exact_match=${isExact}&search_bit_flag=${searchBitFlag}&page_number=${page}&search_description=false&limit=${limit}`;
 
     setLoading(true);
     setSearchError("");
@@ -114,7 +126,7 @@ function SearchBar({ onSearchPerformed }) {
         setCurrentPage(page);
         setSearchPerformed(true);
         setLoading(false);
-        setLastSearchParams({ value: searchTerm, exact: isExact, searchDescription: isSearchDescription, searchBitFlag });
+        setLastSearchParams({ value: searchTerm, exact: isExact, searchBitFlag });
       })
       .catch((error) => {
         console.error('Error fetching data:', error);
@@ -156,10 +168,6 @@ function SearchBar({ onSearchPerformed }) {
     }
   };
 
-  const handleCheckboxChange = () => {
-    setSearchDescription(!searchDescription);
-  };
-
   const handleItemsPerPageChange = (e) => {
     const newLimit = Number(e.target.value);
     setItemsPerPage(newLimit);
@@ -184,6 +192,42 @@ function SearchBar({ onSearchPerformed }) {
     let bitFlag = 0n;
     Object.entries(updated).forEach(([o, versions]) => {
       Object.entries(versions).forEach(([v, isSelected]) => {
+        if (isSelected && osList[o] && osList[o][v]) {
+          bitFlag |= BigInt(osList[o][v]);
+        }
+      });
+    });
+
+    setSelectedVersions(updated);
+    setSelectedParentDistributions(selectedParents);
+
+    if (searchPerformed && lastSearchParams) {
+      fetchData(null, null, 0, itemsPerPage, {
+        ...lastSearchParams,
+        searchBitFlag: bitFlag.toString()
+      });
+    }
+  };
+
+  const handleParentToggle = (os) => {
+    const versions = Object.keys(osList[os] || {});
+    const isAllSelected = versions.length > 0 && versions.every(v => selectedVersions[os]?.[v]);
+    const targetState = !isAllSelected;
+
+    const osVersions = {};
+    versions.forEach(v => {
+      osVersions[v] = targetState;
+    });
+
+    const updated = { ...selectedVersions, [os]: osVersions };
+
+    const selectedParents = Object.keys(updated).filter(o =>
+      Object.values(updated[o]).some(Boolean)
+    );
+
+    let bitFlag = 0n;
+    Object.entries(updated).forEach(([o, vers]) => {
+      Object.entries(vers).forEach(([v, isSelected]) => {
         if (isSelected && osList[o] && osList[o][v]) {
           bitFlag |= BigInt(osList[o][v]);
         }
@@ -251,7 +295,7 @@ function SearchBar({ onSearchPerformed }) {
           <input
             type="checkbox"
             checked={searchDescription}
-            onChange={handleCheckboxChange}
+            onChange={() => setSearchDescription(!searchDescription)}
             className="mr-2"
           />
           Search Description
@@ -284,6 +328,7 @@ function SearchBar({ onSearchPerformed }) {
           onToggleExpand={toggleExpand}
           selectedVersions={selectedVersions}
           onVersionToggle={handleVersionToggle}
+          onParentToggle={handleParentToggle}
           refinePackageName={refinePackageName}
           onRefineChange={setRefinePackageName}
           onClearFilters={handleClearFilters}

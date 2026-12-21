@@ -10,7 +10,7 @@ function LandingPage() {
   };
 
   return (
-    <div className="page">
+    <div className="w-full">
       <SearchBar onSearchPerformed={handleSearchPerformed} />
       {!searchPerformed && <Carousel />}
     </div>

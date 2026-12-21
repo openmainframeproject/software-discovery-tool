@@ -54,10 +54,13 @@ describe('SearchResults', () => {
     expect(screen.getByText('Command line tool for transferring data')).toBeInTheDocument();
   });
 
-  it('filters results by package name using refine input', () => {
-    render(<SearchResults {...defaultProps} />);
-    const refineInput = screen.getByPlaceholderText('Search within page...');
-    fireEvent.change(refineInput, { target: { value: 'curl' } });
+  it('does not render descriptions when showDesc is false', () => {
+    render(<SearchResults {...defaultProps} showDesc={false} />);
+    expect(screen.queryByText('Command line tool for transferring data')).not.toBeInTheDocument();
+  });
+
+  it('filters results by package name when refinePackageName is provided', () => {
+    render(<SearchResults {...defaultProps} refinePackageName="curl" />);
     expect(screen.getByText('curl')).toBeInTheDocument();
     expect(screen.queryByText('wget')).not.toBeInTheDocument();
   });
