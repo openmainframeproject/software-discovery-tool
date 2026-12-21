@@ -15,7 +15,7 @@ function SearchResults({
   currentPage,
   totalPages,
   onPageChange,
-  refinePackageName
+  refinePackageName = ''
 }) {
   const filteredResults = useMemo(() => {
     if (!Array.isArray(results)) return [];
@@ -46,6 +46,12 @@ function SearchResults({
       <div className="search-list-container">
         {filteredResults.map((result, index) => (
           <div key={index} className="search-list">
+            <div className="content">
+              <div className="name">{result.packageName}</div>
+              {showDesc && (
+                <div className="description">{result.description}</div>
+              )}
+            </div>
             <div className="version-tags">
               {result.version.split(', ').map((ver, i) => (
                 <div key={i} className="version-tag">
@@ -61,12 +67,6 @@ function SearchResults({
                 <span className="repo-tag" title={result.repo}>
                   {result.repo}
                 </span>
-              )}
-            </div>
-            <div className="content">
-              <div className="name">{result.packageName}</div>
-              {showDesc && (
-                <div className="description">{result.description}</div>
               )}
             </div>
           </div>

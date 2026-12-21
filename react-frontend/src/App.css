@@ -42,10 +42,15 @@ body::-webkit-scrollbar {
   gap: 5px;
   height: auto;
   width: 100%;
-  /*min-width: 1440px;*/
-  padding: 0 30px;
+  padding: 0 20px;
   position: relative;
   max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 0 10px;
+  }
 }
 
 .hero-section {
@@ -56,6 +61,18 @@ body::-webkit-scrollbar {
   padding: 0;
   position: relative;
   max-width: 100%;
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    flex-direction: column-reverse;
+    text-align: center;
+  }
+  .headline {
+    align-items: center;
+    text-align: center;
+  }
 }
 
 .hero-image {
@@ -262,22 +279,25 @@ input:focus {
 @media (max-width: 768px) {
   .search-bar-wrapper {
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   .search-button-container {
     width: 100%;
-    justify-content: center;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
   }
 
   .search-button-container-item {
-    width: 100%;
-    height: 50px;
+    flex: 1;
+    width: auto;
+    height: 44px;
   }
 
   .searchbox {
     width: 100%;
-    padding: 8px;
+    padding: 8px 12px;
   }
 
   .searchbox-input {
@@ -305,9 +325,10 @@ input:focus {
 }
 
 .image-12 {
-  height: 83px;
-  position: relative;
-  width: 300px;
+  height: auto;
+  max-height: 83px;
+  max-width: 100%;
+  width: auto;
 }
 
 .poppins-bold-black-20px {
@@ -330,6 +351,8 @@ input:focus {
   margin-bottom: -12.48px;
   position: relative;
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .supported-for {
@@ -376,10 +399,11 @@ input:focus {
   align-items: center;
   display: flex;
   flex-direction: row;
-  gap: 32px;
   height: 136px;
   position: relative;
-  width: 1179px;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .open-suse_-logo-1 {
@@ -619,16 +643,17 @@ input:focus {
   border-radius: 4px;
   padding: 10px;
   margin-bottom: 10px;
-  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .version-tags {
-  position: absolute;
-  top: 10px;
-  right: 10px;
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+  justify-content: flex-end;
 }
 
 .version-tag {
@@ -640,7 +665,8 @@ input:focus {
 }
 
 .content {
-  padding-right: 120px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .name {
@@ -694,7 +720,18 @@ input:focus {
 
 .search-results-container {
   width: 100%;
-  padding: 20px;
+  padding: 10px 0;
+}
+
+@media (max-width: 640px) {
+  .pagination {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .page-link {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
 }
 
 .search-list-container {
@@ -704,7 +741,6 @@ input:focus {
 }
 
 .search-list {
-  position: relative;
   padding: 20px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -712,16 +748,17 @@ input:focus {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 16px;
   min-height: 60px;
 }
 
 .version-tags {
-  position: absolute;
-  top: 10px;
-  right: 10px;
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
+  justify-content: flex-end;
+  max-width: 50%;
+  flex-shrink: 0;
 }
 
 .version-tag {
@@ -752,30 +789,46 @@ input:focus {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
   max-width: 100%;
-  /* Allow full width usage */
-  word-wrap: break-word;
-  /* Ensure long text wraps */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .search-list {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .version-tags {
+    max-width: 100%;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .content {
+    width: 100%;
+    max-width: 100%;
+  }
 }
 
 .name {
   font-weight: bold;
   font-size: 1rem;
   margin-bottom: 0.5rem;
-  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .description {
   font-size: 0.875rem;
   color: #666;
-  word-wrap: break-word;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 @media (min-width: 640px) {
-  .content {
-    max-width: calc(100% - 120px);
-  }
-
   .name {
     font-size: 1.125rem;
   }
@@ -921,16 +974,37 @@ input:focus {
 .distro-group-header {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 6px 4px;
   font-weight: 600;
   font-size: 14px;
-  cursor: pointer;
   color: #333;
   user-select: none;
 }
 
-.distro-group-header:hover {
+.distro-expand-icon {
+  cursor: pointer;
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  color: #555;
+}
+
+.distro-expand-icon:hover {
+  color: #044fc0;
+}
+
+.distro-parent-checkbox {
+  cursor: pointer;
+  margin: 0;
+}
+
+.distro-name {
+  cursor: pointer;
+  flex: 1;
+}
+
+.distro-name:hover {
   color: #044fc0;
 }
 
@@ -981,11 +1055,36 @@ input:focus {
 @media (max-width: 768px) {
   .results-layout {
     flex-direction: column;
+    padding: 0;
+    gap: 16px;
   }
 
   .filter-sidebar {
-    flex: 1 1 auto;
+    flex: 1 1 100%;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     position: static;
+  }
+
+  .results-main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .search-results-container {
+    width: 100%;
+    padding: 10px 0;
+  }
+
+  .search-list-container {
+    width: 100%;
+  }
+
+  .search-list {
+    width: 100%;
+    max-width: 100%;
   }
 }
